@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Actions cost audit"
+  short_description: "Trace runner time to accounts, workflows and overlapping CI runs"
+  default_prompt: "Use $github-actions-cost-audit to find which workflows and accounts used the most runner time. Link me to the evidence before suggesting changes."
