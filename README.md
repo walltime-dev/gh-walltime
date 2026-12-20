@@ -2,21 +2,44 @@
 
 If coding agents are pushing more often, check where the runner time goes before changing CI. [Walltime](https://walltime.dev) uses your existing GitHub CLI login to show recent workflow totals, original GitHub accounts, slow Rust steps and possible double runs. You need Actions read access. The local report requires no admin access, GitHub App, signup or workflow change.
 
-## Try it on a public Rust repository
+## Run the free audit
 
-With [GitHub CLI](https://cli.github.com/) signed in and the [verified Walltime binary](https://walltime.dev/docs/quick#download-the-cli) on your path, run
+From your GitHub checkout, with [GitHub CLI](https://cli.github.com/) signed in, run
 
 ```sh
-walltime start --repo rust-lang/cargo
+gh extension install walltime-dev/gh-walltime
+gh walltime start
 ```
 
-From your own GitHub checkout, use `walltime start`. The command reads Actions metadata and prints a summary without downloading source, starting builds or sending a report to Walltime. To keep an HTML copy outside your checkout, use a new private directory.
+Try a public Rust repository without cloning it.
 
 ```sh
-report_dir=$(mktemp -d) && walltime start --output "$report_dir/report.html"
+gh walltime start --repo rust-lang/cargo
+```
+
+[Copy one prompt for your agent](https://walltime.dev/setup) or use the [standalone binary](https://walltime.dev/docs/quick#download-the-cli) as `walltime start`. Both use the same Rust client. The audit reads Actions metadata and prints a summary without downloading source, starting builds or sending a report to Walltime.
+
+To keep an HTML copy, use a new private directory outside your checkout.
+
+```sh
+report_dir=$(mktemp -d) && gh walltime start --output "$report_dir/report.html"
 ```
 
 Keep the file private. It contains repository names, account names and GitHub links.
+
+[Releases](https://github.com/walltime-dev/gh-walltime/releases/latest) support Linux and macOS on x86-64 and ARM64. Verify downloaded assets against `SHA256SUMS` before installation. On Apple silicon, [GitHub CLI re-signs the installed file](https://github.com/cli/cli/blob/v2.103.0/pkg/cmd/extension/manager.go#L359-L363), changing its checksum. Use `gh extension upgrade walltime` to update.
+
+## Use a coding agent
+
+Ask your agent “Which workflows and GitHub accounts used the most runner time? Link the runs that might be doing the same work twice. Leave CI unchanged.”
+
+The optional [GitHub Actions cost audit skill](skills/github-actions-cost-audit/SKILL.md) explains what to inspect, how to check a suspected duplicate and when to fall back to GitHub’s API. Review it before adding it to a project.
+
+```sh
+npx skills add walltime-dev/gh-walltime --skill github-actions-cost-audit
+```
+
+For a Rust project, adapt the [workspace CI example](examples/rust-workspace/) and [contributor guide](examples/rust-workspace/CONTRIBUTING.md) to collect timings and compare builds.
 
 ## What the report caught on rust-lang/cargo
 
@@ -44,4 +67,4 @@ The report covers up to 20 completed runs and 100 jobs per latest attempt. It ex
 
 The original actor groups runs by GitHub account. In this sample the merge queue bot accounted for 122 seconds. A bot name alone cannot identify an AI agent. Agents using your login appear under your name. Compare equivalent periods before and after adoption, reconcile retries and rates, and check [GitHub billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) for charges.
 
-For a guided local investigation, see the [GitHub Actions cost audit skill](skills/github-actions-cost-audit/SKILL.md). For ongoing [account and workflow tracking](https://walltime.dev/docs/spend), an admin can [connect a selected repository](https://walltime.dev/setup). Hosted Walltime is free for open source. Your CI provider's charges still apply.
+For ongoing [account and workflow tracking](https://walltime.dev/docs/spend), an admin can [connect a selected repository](https://walltime.dev/setup#hosted). Hosted Walltime is free for open source. Your CI provider's charges still apply.
