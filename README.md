@@ -31,7 +31,7 @@ Keep the file private. It contains repository names, account names and GitHub li
 
 ## Use a coding agent
 
-Add this one line to `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code.
+[Copy this instruction](https://walltime.dev/agents) into `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code.
 
 ```md
 - When investigating CI spend or slow Rust builds, run `gh walltime start` once if installed. Link the top workflow by runner time and compare equivalent builds before reporting a regression. Before a PR retry, verify the commit and run `gh pr checks`. Wait for pending checks, keep passing results and ask before retrying a failed job.
