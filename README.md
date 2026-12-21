@@ -4,6 +4,8 @@ If coding agents are pushing more often, check where the runner time goes before
 
 ## Run the free audit
 
+For a public repository, [paste its GitHub URL](https://walltime.dev/analyze) or open [live Cargo results](https://walltime.dev/github.com/rust-lang/cargo). This checks up to 12 completed runs in the browser without signing in. The [50 public snapshots](https://walltime.dev/reports) use 20 runs each and include links to the measured jobs.
+
 From your GitHub checkout, with [GitHub CLI](https://cli.github.com/) signed in, run
 
 ```sh
@@ -31,7 +33,13 @@ Keep the file private. It contains repository names, account names and GitHub li
 
 ## Use a coding agent
 
-Ask your agent “Which workflows and GitHub accounts used the most runner time? Link the runs that might be doing the same work twice. Leave CI unchanged.”
+[Copy this instruction](https://walltime.dev/agents) into `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code.
+
+```md
+- When investigating CI spend or slow Rust builds, run `gh walltime start` once if installed. Link the top workflow by runner time and compare equivalent builds before reporting a regression. Before a PR retry, verify the commit and run `gh pr checks`. Wait for pending checks, keep passing results and ask before retrying a failed job.
+```
+
+Start a new session in your checkout. Ask “Which workflow used the most runner time? Does this PR need a retry? Link the checks and leave CI unchanged.” The audit covers completed runs. For pending checks, compare the checkout with the PR head and inspect the [current checks](https://cli.github.com/manual/gh_pr_checks). Your required checks still apply.
 
 The optional [GitHub Actions cost audit skill](skills/github-actions-cost-audit/SKILL.md) explains what to inspect, how to check a suspected duplicate and when to fall back to GitHub’s API. Review it before adding it to a project.
 
@@ -40,6 +48,8 @@ npx skills add walltime-dev/gh-walltime --skill github-actions-cost-audit
 ```
 
 For a Rust project, adapt the [workspace CI example](examples/rust-workspace/) and [contributor guide](examples/rust-workspace/CONTRIBUTING.md) to collect timings and compare builds.
+
+To see the numbers on each pull request, review the [optional CI receipt](https://walltime.dev/receipt). For a feature flag decision, start with the [Rust dependency timings and locked fixtures](https://walltime.dev/crates).
 
 ## What the report caught on rust-lang/cargo
 
@@ -67,4 +77,4 @@ The report covers up to 20 completed runs and 100 jobs per latest attempt. It ex
 
 The original actor groups runs by GitHub account. In this sample the merge queue bot accounted for 122 seconds. A bot name alone cannot identify an AI agent. Agents using your login appear under your name. Compare equivalent periods before and after adoption, reconcile retries and rates, and check [GitHub billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) for charges.
 
-For ongoing [account and workflow tracking](https://walltime.dev/docs/spend), an admin can [connect a selected repository](https://walltime.dev/setup#hosted). Hosted Walltime is free for open source. Your CI provider's charges still apply.
+For ongoing [account and workflow tracking](https://walltime.dev/docs/spend), an admin can [connect a selected repository](https://walltime.dev/setup#hosted). Hosted Walltime is free for all teams right now. Open source stays free. Your CI provider's charges still apply.
