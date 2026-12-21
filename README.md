@@ -4,6 +4,8 @@ If coding agents are pushing more often, check where the runner time goes before
 
 ## Run the free audit
 
+For a public repository, [paste its GitHub URL](https://walltime.dev/analyze) or open [live Cargo results](https://walltime.dev/github.com/rust-lang/cargo). This checks up to 12 completed runs in the browser without signing in. The [50 public snapshots](https://walltime.dev/reports) use 20 runs each and include links to the measured jobs.
+
 From your GitHub checkout, with [GitHub CLI](https://cli.github.com/) signed in, run
 
 ```sh
@@ -46,6 +48,8 @@ npx skills add walltime-dev/gh-walltime --skill github-actions-cost-audit
 ```
 
 For a Rust project, adapt the [workspace CI example](examples/rust-workspace/) and [contributor guide](examples/rust-workspace/CONTRIBUTING.md) to collect timings and compare builds.
+
+To see the numbers on each pull request, review the [optional CI receipt](https://walltime.dev/receipt). For a feature flag decision, start with the [Rust dependency timings and locked fixtures](https://walltime.dev/crates).
 
 ## What the report caught on rust-lang/cargo
 
