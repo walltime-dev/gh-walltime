@@ -1,6 +1,6 @@
 ---
 name: github-actions-cost-audit
-description: Investigate GitHub Actions costs when coding agents push often, CI runs twice or runner minutes spike. Use Walltime or gh to rank recent workflow and account usage, link possible push and pull_request overlaps, and flag slow Rust steps. For a bill reconciliation or per-crate regression, identify the extra evidence needed.
+description: Investigate GitHub Actions costs, slow Rust steps, duplicate triggers and unnecessary CI retries. Use Walltime or gh to rank workflow and account usage. Check the current PR before recommending a retry. For a bill reconciliation or per-crate regression, identify the extra evidence needed.
 ---
 
 # Which GitHub Actions runs should we inspect first?
@@ -24,6 +24,18 @@ If Walltime is absent, respect any no-install constraint. For a one-off audit, u
 - [List completed runs](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-repository) with `gh api 'repos/OWNER/REPO/actions/runs?status=completed&per_page=20'`.
 - For each run read [jobs for its latest attempt](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt) via `gh api 'repos/OWNER/REPO/actions/runs/RUN_ID/attempts/ATTEMPT/jobs?per_page=100'`. Sum valid, completed, non-skipped job durations by workflow and original actor. Preserve run links. Flag missing jobs or partial pages.
 - For historical trends or retries, use the requested window, pagination and all relevant attempts. Identify who triggered each attempt separately. A recent snapshot alone cannot establish a change.
+
+## Does this PR need another run?
+
+Only when asked about the current PR, check its latest revision separately. The audit samples completed runs and can miss active checks. From the confirmed PR branch, run the following read-only commands.
+
+```sh
+git rev-parse HEAD
+gh pr view --json headRefOid,url
+gh pr checks --json workflow,name,bucket,link
+```
+
+Compare the local commit to the PR head. If they differ, identify the intended revision before drawing a conclusion. Missing checks, partial access or a missing PR leave the answer open. Preserve required checks and passing results. Wait for pending jobs. For a failure, link the job and distinguish a code error from a runner interruption. Recommend the smallest fix or a targeted retry with a reason. Never trigger, cancel or rerun a job as part of this audit.
 
 ## Give the user a decision
 
